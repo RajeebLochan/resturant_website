@@ -1,5 +1,5 @@
 # from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
 from .forms import BookingForm
 from .models import Menu
 
@@ -18,6 +18,9 @@ def book(request):
         form = BookingForm(request.POST)
         if form.is_valid():
             form.save()
+            # Redirect after a successful POST so a page refresh doesn't
+            # submit the same booking again.
+            return redirect('book')
     context = {'form':form}
     return render(request, 'book.html', context)
 
@@ -28,7 +31,7 @@ def menu(request):
 
 def display_menu_iteam(request,pk= None):
     if pk:
-        menu_iteam = Menu.objects.get(pk=pk)
+        menu_iteam = get_object_or_404(Menu, pk=pk)
 
     else:
         menu_iteam =""
